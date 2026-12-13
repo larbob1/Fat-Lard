@@ -48,6 +48,10 @@ Previously unaudited LarpCity [c35dbc4](https://github.com/larpcity/larp/commit/
 
 Boxon [c8eb42d](https://github.com/CaullenOmdahl/Boxon/commit/c8eb42dcb7a21ca9734aba1d3d3f02d31f961b4b) reports ~24.7% fewer taped commands and ~7871 to <=254 pipeline layouts from state/layout reuse, but bare outside 1% low remains 22.9 FPS, not qualifying. CPU critical-path gain and physical memory reduction on NVIDIA unmeasured. [Separate upstream negative evidence](https://github.com/CaullenOmdahl/Boxon/commit/3e3beb8696ce5a5af9b5cd24c5769e02bc5d5cf3) rejects indiscriminate coarse promotion and descriptor-level mirroring in tested workloads. See cycle 016 ledger for precise compatibility, cache invalidation and measurement gates; no product implementation.
 
+## Directional PCIe checkpoint (cycle 017)
+
+Boxon [upstream RX 6800 profiling](https://github.com/CaullenOmdahl/Boxon/commit/56bc18307f03e6f4acbfc8f7a026972e7f3589b3) attributes ~79.9 MB/frame to suspected redundant full-screen readbacks in bare outside traces; Series S may share heuristic but magnitude unmeasured. Existing stage-1 fix unvalidated locally. Gen3 x8 theoretical encoded data ceiling ~7.877 GB/s per direction, measured synthetic H2D 6.20–6.35 and D2H 6.40–6.47 GB/s. Full-duplex directional demand, actual counter scope, critical dependencies and backlog matter; aggregate traffic is not an impossibility proof. See cycle 017 for sensitivity and E2 attribution protocol. No reference FPS gain or new mandatory experiment.
+
 ## Decisive local evidence
 
 Existing runtime warm native gameplay (or precise startup failure); predeclared downtown/traversal/indoor windows; genuine render timing including all gameplay stalls; simultaneous runtime VRAM/RAM/swap, fidelity and hardware RT; short matched profiling if available. Use [cycle 011 consolidated Codex request](phase-0-ledger.md) and do not rerun completed experiments unnecessarily. No full product development.

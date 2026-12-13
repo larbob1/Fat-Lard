@@ -52,6 +52,10 @@ Boxon [c8eb42d](https://github.com/CaullenOmdahl/Boxon/commit/c8eb42dcb7a21ca973
 
 Boxon [upstream RX 6800 profiling](https://github.com/CaullenOmdahl/Boxon/commit/56bc18307f03e6f4acbfc8f7a026972e7f3589b3) attributes ~79.9 MB/frame to suspected redundant full-screen readbacks in bare outside traces; Series S may share heuristic but magnitude unmeasured. Existing stage-1 fix unvalidated locally. Gen3 x8 theoretical encoded data ceiling ~7.877 GB/s per direction, measured synthetic H2D 6.20–6.35 and D2H 6.40–6.47 GB/s. Full-duplex directional demand, actual counter scope, critical dependencies and backlog matter; aggregate traffic is not an impossibility proof. See cycle 017 for sensitivity and E2 attribution protocol. No reference FPS gain or new mandatory experiment.
 
+## CPU streaming scheduling checkpoint (cycle 018)
+
+MiniXS [b33d725](https://github.com/Androtim/MiniXS/commit/b33d7254f90b54bde71bd67e58c8c479da9ac770) restores normal Windows decompression-worker priority and revises in-world compile worker cap; both old/new formulas yield 2 at 16 logical threads. Host Wine scheduling behavior unmeasured. Streaming scheduler default 32 MiB staging is an admission charge, allows oversized solitary jobs and bounded head-of-line bypass, not a physical RAM cap or time guarantee. See cycle 018 for causal request/CPU/GPU measurements, no new mandatory test. Independent research diminishing returns without E0/E1/E2 or materially new evidence.
+
 ## Decisive local evidence
 
 Existing runtime warm native gameplay (or precise startup failure); predeclared downtown/traversal/indoor windows; genuine render timing including all gameplay stalls; simultaneous runtime VRAM/RAM/swap, fidelity and hardware RT; short matched profiling if available. Use [cycle 011 consolidated Codex request](phase-0-ledger.md) and do not rerun completed experiments unnecessarily. No full product development.

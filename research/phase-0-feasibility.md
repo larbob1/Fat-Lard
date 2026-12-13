@@ -40,6 +40,10 @@ Use genuine completed-render timestamps, not presentation counters. Project meas
 3. Tail-latency attribution: correlate genuine slow frames with CPU ready/blocked, GPU service and synchronization, compile, I/O and allocations; separate intrusive diagnostics from baseline.
 4. Existing Wine/VKD3D-Proton control first; test narrow upstream fixes with matched scenes and memory. Direct Vulkan conditional on demonstrated removable overhead and NVIDIA mapping/fidelity gates. Full rewrite not currently justified, not ruled out; development complexity alone not a rejection criterion.
 
+## Shader translation correctness checkpoint (cycle 015)
+
+Previously unaudited LarpCity [c35dbc4](https://github.com/larpcity/larp/commit/c35dbc4c77486bdd7622b606b9f544a3d6bf087a) implements selective two-logical-lanes-per-host-thread lowering for certain one-wave compute groups with divergent loop barriers on wave32 hosts, and refuses unsupported hazardous split forms. Scoped cache keys and shader replacement interfaces changed. Correctness candidate, not measured speedup; register pressure, spill, output equivalence and cache compatibility remain unverified. A native Vulkan backend still must preserve guest subgroup semantics. No causal link to historical warm crash established. See cycle 015 ledger; no new local test requested beyond existing conditional E0/E2/E3.
+
 ## Decisive local evidence
 
 Existing runtime warm native gameplay (or precise startup failure); predeclared downtown/traversal/indoor windows; genuine render timing including all gameplay stalls; simultaneous runtime VRAM/RAM/swap, fidelity and hardware RT; short matched profiling if available. Use [cycle 011 consolidated Codex request](phase-0-ledger.md) and do not rerun completed experiments unnecessarily. No full product development.

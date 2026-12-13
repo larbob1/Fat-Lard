@@ -44,6 +44,10 @@ Use genuine completed-render timestamps, not presentation counters. Project meas
 
 Previously unaudited LarpCity [c35dbc4](https://github.com/larpcity/larp/commit/c35dbc4c77486bdd7622b606b9f544a3d6bf087a) implements selective two-logical-lanes-per-host-thread lowering for certain one-wave compute groups with divergent loop barriers on wave32 hosts, and refuses unsupported hazardous split forms. Scoped cache keys and shader replacement interfaces changed. Correctness candidate, not measured speedup; register pressure, spill, output equivalence and cache compatibility remain unverified. A native Vulkan backend still must preserve guest subgroup semantics. No causal link to historical warm crash established. See cycle 015 ledger; no new local test requested beyond existing conditional E0/E2/E3.
 
+## Command-state deduplication checkpoint (cycle 016)
+
+Boxon [c8eb42d](https://github.com/CaullenOmdahl/Boxon/commit/c8eb42dcb7a21ca9734aba1d3d3f02d31f961b4b) reports ~24.7% fewer taped commands and ~7871 to <=254 pipeline layouts from state/layout reuse, but bare outside 1% low remains 22.9 FPS, not qualifying. CPU critical-path gain and physical memory reduction on NVIDIA unmeasured. [Separate upstream negative evidence](https://github.com/CaullenOmdahl/Boxon/commit/3e3beb8696ce5a5af9b5cd24c5769e02bc5d5cf3) rejects indiscriminate coarse promotion and descriptor-level mirroring in tested workloads. See cycle 016 ledger for precise compatibility, cache invalidation and measurement gates; no product implementation.
+
 ## Decisive local evidence
 
 Existing runtime warm native gameplay (or precise startup failure); predeclared downtown/traversal/indoor windows; genuine render timing including all gameplay stalls; simultaneous runtime VRAM/RAM/swap, fidelity and hardware RT; short matched profiling if available. Use [cycle 011 consolidated Codex request](phase-0-ledger.md) and do not rerun completed experiments unnecessarily. No full product development.

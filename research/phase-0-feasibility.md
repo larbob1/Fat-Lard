@@ -1,28 +1,49 @@
-# Phase 0 performance feasibility
+# Phase 0 performance feasibility — revised 30 FPS objective
 
-**Verdict: UNPROVEN on the reference hardware.** No run demonstrated sustained 60 genuinely rendered FPS at fixed native 1920×1080 with Series S fidelity and correct simulation, while staying within 6 GB VRAM and 10 GB runtime RAM. These findings block acceptance of the tested paths. They do not establish a hardware-wide lower bound.
+**Verdict: UNPROVEN on the reference hardware.** Owner revised target on 2026-12-13: at least 30 average genuinely rendered FPS AND at least 30 FPS 1% lows, at fixed native 1920×1080 and full Series S fidelity/correct gameplay including hardware RT. Higher FPS desirable, not required. Max 6,000,000,000 bytes VRAM and 10,000,000,000 bytes runtime RAM; no frame generation, upscaling, dynamic resolution, dropped required rendering work, quality reductions, excessive swapping or GPU spillover. Development time unrestricted; full product development not authorized. The 33.333 ms target doubles the former 16.667 ms budget and makes the existing-runtime optimization route more plausible, but no qualifying run demonstrates it.
+
+[Active research ledger and consolidated Codex experiment](phase-0-ledger.md) supersedes all former 60 FPS acceptance targets. Original report preserved in Git history at be7c1f39577755062952eb50c6367c8c7a7d01a7 and historical ledger findings retained.
 
 ## Reference system
 
-CachyOS, Ryzen 7 3700X (8 cores, 16 threads), RTX 5060 Ti 8 GiB, NVIDIA 620.85.02, about 16 GB system RAM and a SATA SSD. The GPU negotiated PCIe Gen3 ×8 under load. Synthetic Vulkan copies measured 6.20–6.35 GB/s host to device and 6.40–6.47 GB/s device to host. These are transfer measurements, independent of gameplay.
+CachyOS, Ryzen 7 3700X (8 cores, 16 threads), RTX 5060 Ti 8 GiB, NVIDIA 620.85.02 at prior test, about 16 GB system RAM and SATA SSD. GPU negotiated PCIe Gen3 ×8. Synthetic Vulkan copies measured 6.20–6.35 GB/s H2D, 6.40–6.47 GB/s D2H, independent of gameplay.
 
-## Gameplay and startup evidence
+## Historical evidence (not qualifying)
 
 | Run | Findings | Qualification |
 | --- | --- | --- |
-| LarpCity 1.3.1-linux, existing gameplay log | 26.56 title FPS over 10,458 frames. Windows averaging at least 8,000 draws/frame ran at 17.94 title FPS. Median window P95 and P99 were 54.9 and 69.0 ms. Peak reported local GPU memory was 7,098 MiB. | Series S profile with 1080p output, DLSS from a 640×368 context and 2× frame generation. Scene labels were unavailable. Window percentiles cannot reconstruct full-run percentiles. |
-| VODKA 0.7.0, instrumented cold run | Reached world entry with hardware RT enabled and native streaming budgets preserved. Peak process-attributed VRAM was 6,213,861,376 bytes (6.214 GB). Peak runtime process-tree PSS was 10,099,672,064 bytes (10.100 GB). First-use pipeline waits reached 6.592 s. | Requested 1/1 scale at 1080p with upscaling and frame generation off. Both memory caps were exceeded before controllable gameplay was verified. Peak SwapPss was 1.228 GB at a separate sample. |
-| VODKA 0.7.0, cache-reuse diagnostic | Startup hit a title access violation before world entry. The available GPU timestamp windows covered menu work. | No qualified warm gameplay result or GPU phase breakdown. |
+| LarpCity 1.3.1-linux | 26.56 title FPS over 10,458 frames; >=8,000 draw/frame windows 17.94 title FPS; median window P95/P99 54.9/69.0 ms; peak reported local GPU memory 7,098 MiB | 1080p output, DLSS 640×368 context and 2× FG; no native 1% low or pooled percentiles |
+| VODKA 0.7.0 cold | World entry, RT enabled, native streaming budgets; peak process VRAM 6,213,861,376 B; process-tree PSS 10,099,672,064 B; first-use pipeline waits 6.592 s; separate peak SwapPss 1.228 GB | Requested native scale/no FG/upscaling; exceeded both caps before controllable gameplay verified |
+| VODKA warm diagnostic | Title access violation before world entry | No warm gameplay or GPU phase data |
 
-The owner separately reported about 20 FPS in city scenes, 25–30 indoors, 40 on the beach and occasional 60 on the water with other applications closed. Settings and frame counting for those observations were unverified.
+Owner observations: ~20 FPS city, 25–30 indoors, 40 beach, occasional 60 water with other apps closed; settings and frame counts unverified. Cold startup: NVIDIA compiler 75.27% of 7,415 sampled user-mode CPU cycles; render-phase fence wait 926.689 s. Streaming deadlock followed pool reduction 3,977→2,493 MiB; [budget lending fix](https://github.com/larpcity/larp/commit/1543b9a650b677271908989c0639ca1138f5a687) untested on host. No causal claim about warm crash. No measured new gain.
 
-## Bottlenecks and architectural decision
+## Quantitative model and acceptance
 
-- **Compilation.** During VODKA's cold startup, 75.27% of 7,415 sampled user-mode CPU cycles landed in NVIDIA's GPU compiler. The title waited 926.689 seconds at the render-phase fence. This identifies startup overhead. Gameplay simulation, render-worker scaling and the 12 ms CPU critical-path target remain unmeasured.
-- **Streaming stability.** The latest LarpCity gameplay log identified a prestream deadlock after the automatic policy cut the title's streaming pool from 3,977 to 2,493 MiB. Upstream has a targeted fix that temporarily lends budget during the pause. Its peak memory cost and behavior on this host remain untested. [LarpCity fix](https://github.com/larpcity/larp/commit/1543b9a650b677271908989c0639ca1138f5a687)
-- **Residency.** Observed peaks include runtime overhead and startup allocations. Minimum live resource residency remains unknown. Evaluate fence-safe aliasing, duplicate backing, sparse mapping, acceleration-structure compaction and bounded pipeline caches against the same rendering workload. Account for host placement, PCIe traffic and swaps alongside VRAM.
-- **Architecture.** Use Wine and VKD3D-Proton as the measured control. Boxon is a direct Vulkan reference with an AMD RADV test target. A hybrid Vulkan renderer is worth comparing once matched captures identify recoverable command translation, descriptor or GPU execution costs. Current evidence does not justify committing to a full native rewrite.
+| Quantity | Revised target / implication |
+| --- | --- |
+| Average and worst-1%-interval mean | <=33.333333... ms both |
+| 26.56 FPS historical mean gap | 37.65 ms →33.33 ms; 11.47% reduction |
+| 17.94 FPS high-draw historical mean gap | 55.74 ms→33.33 ms; 40.20% reduction |
+| PCIe H2D synthetic interval capacity | 206.67–211.67 MB, not guaranteed workload allowance |
+| Rated GPU DRAM traffic per interval | 14.93 GB at 448 GB/s peak, not capacity or actual traffic |
+| CPU clock cycles at 3.6 GHz | 120M/core/interval, theoretical |
+| SATA nominal raw throughput per interval | 20 MB at 600 MB/s; actual demand/service unknown |
+| Startup memory deficits | 213,861,376 B VRAM; 99,672,064 B PSS, separate peaks |
 
-The decisive experiment is a repeatable warm native-1080p Series S gameplay run on a quiet desktop, with verified unique renders, simulation and fidelity, simultaneous external memory measurements, and a separate GPU timestamp pass. Downtown and fast traversal should be included. The roughly 14 ms GPU target and both memory caps must hold across the same workload.
+Use genuine completed-render timestamps, not presentation counters. Project measurement convention (since 1% low definitions vary): for N consecutive positive frame intervals dt in ms and k=max(1,ceil(.01N)), average FPS=1000*N/sum(dt); 1% low=1000*k/sum(k largest dt). Report P99, P95, P50, max, 0.1% low and threshold/burst counts separately; no converting median window P99 to pooled 1% low. Measure actual tail intervals, not independent stage percentile sums. Headroom goal for steady work 25–28ms is an engineering guide, not mandatory third target. Startup metrics separate from gameplay but memory limits unchanged. Require joint performance, fidelity and simultaneous memory compliance; no invented results or exceptions. Memory minimums, intrinsic CPU/GPU cost, recoverable overhead, storage needs unknown. Historical means are not native predictions.
 
-Tested release revisions: [LarpCity Linux 1.3.1](https://github.com/larpcity/larp/commit/616b4395f154fcd0c8fc456225a0d1020d921add), [VODKA 0.7.0](https://github.com/skuza-oss/vodka/commit/ad61e45734ef790fe2de3f16e425eb566e48fc2d). Architecture references: [MiniXS](https://github.com/Androtim/MiniXS/tree/8a58d63b2cd66435ad793b5ccfa008dedda8e1a0), [Boxon](https://github.com/CaullenOmdahl/Boxon/tree/56bc18307f03e6f4acbfc8f7a026972e7f3589b3).
+## Priorities and architecture
+
+1. Stable warm startup and valid cache reuse; identify actual first-use pipeline misses and causal stalls, preserve compatible cache seed. VKD3D upstream includes identifier miss/fallback tracing and optional creation feedback (see ledger); do not suppress required draws.
+2. Streaming deadlines and memory pressure: validate upstream lending without breaching caps; bound staging/prefetch, avoid eviction oscillations and PCIe spill. Assess retained RT indices, compaction, duplicate backing and fragmentation with simultaneous peak accounting.
+3. Tail-latency attribution: correlate genuine slow frames with CPU ready/blocked, GPU service and synchronization, compile, I/O and allocations; separate intrusive diagnostics from baseline.
+4. Existing Wine/VKD3D-Proton control first; test narrow upstream fixes with matched scenes and memory. Direct Vulkan conditional on demonstrated removable overhead and NVIDIA mapping/fidelity gates. Full rewrite not currently justified, not ruled out; development complexity alone not a rejection criterion.
+
+## Decisive local evidence
+
+Existing runtime warm native gameplay (or precise startup failure); predeclared downtown/traversal/indoor windows; genuine render timing including all gameplay stalls; simultaneous runtime VRAM/RAM/swap, fidelity and hardware RT; short matched profiling if available. Use [cycle 011 consolidated Codex request](phase-0-ledger.md) and do not rerun completed experiments unnecessarily. No full product development.
+
+Tested revisions: [LarpCity Linux 1.3.1](https://github.com/larpcity/larp/commit/616b4395f154fcd0c8fc456225a0d1020d921add), [VODKA 0.7.0](https://github.com/skuza-oss/vodka/commit/ad61e45734ef790fe2de3f16e425eb566e48fc2d). References: [MiniXS](https://github.com/Androtim/MiniXS/tree/8a58d63b2cd66435ad793b5ccfa008dedda8e1a0), [Boxon](https://github.com/CaullenOmdahl/Boxon/tree/56bc18307f03e6f4acbfc8f7a026972e7f3589b3).
+
+**No qualifying result yet.** Preserve old findings as historical evidence, not current performance requirements.
